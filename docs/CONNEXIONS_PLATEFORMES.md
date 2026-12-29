@@ -1,6 +1,6 @@
 # Connexion des plateformes — StreamLoganator
 
-État : la fonction Supabase `platform-oauth` est déployée (version 7), le stockage chiffré des jetons est en place ; le callback utilise désormais le schéma `public` correspondant à la migration actuelle et l'interface GitHub Pages contient les commandes de connexion/déconnexion. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
+État : la fonction Supabase `platform-oauth` est déployée (version 8), le stockage chiffré des jetons est en place ; le callback utilise désormais le schéma `public` correspondant à la migration actuelle et l'interface GitHub Pages contient les commandes de connexion/déconnexion. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
 
 ## Architecture obligatoire
 
@@ -35,7 +35,7 @@ URI de retour exacte :
 Le premier raccordement demande uniquement `youtube.readonly` pour identifier la chaîne. C'est volontairement limité. La création et la gestion d'une diffusion YouTube nécessiteront une autorisation supplémentaire `https://www.googleapis.com/auth/youtube` au moment où cette fonctionnalité sera ajoutée ; cette permission plus large ne doit pas être demandée avant d'être utile. YouTube exige également que la chaîne soit activée et éligible au direct.
 
 1. Créer/sélectionner un projet dans Google Cloud Console.
-2. Activer YouTube Data API v3 et YouTube Live Streaming API si elle est présentée séparément dans la console.
+2. Activer YouTube Data API v3 (les méthodes Live Streaming sont exposées par cette API).
 3. Configurer l'écran de consentement OAuth (nom StreamLoganator, e-mail d'assistance, domaine et politique de confidentialité).
 4. Créer un identifiant OAuth de type application Web.
 5. Ajouter l'URI de retour ci-dessus.
@@ -52,7 +52,7 @@ Secrets à configurer côté serveur : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET
 1. Enregistrer StreamLoganator dans le portail développeur Twitch.
 2. Ajouter l'URI de retour exacte.
 3. Conserver le Client ID et le Client Secret uniquement dans les secrets Supabase.
-4. Utiliser Authorization Code Grant côté serveur (ou PKCE selon le type d'application), vérifier `state`, demander les scopes minimaux puis gérer l'expiration/révocation des jetons.
+4. Utiliser Authorization Code Grant avec PKCE S256, vérifier `state`, demander les scopes minimaux puis gérer l'expiration/révocation des jetons. L'API Helix `/users` permet de vérifier l'identité avec un jeton utilisateur ; aucun scope de lecture d'e-mail n'est demandé.
 
 Portail : https://dev.twitch.tv/console/apps
 Documentation OAuth : https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/
@@ -78,8 +78,9 @@ Secrets : `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET`.
 1. Créer une application Meta dans Meta for Developers et ajouter le produit/API Facebook Login adapté.
 2. Configurer l'URL OAuth de redirection exacte et les domaines autorisés.
 3. Demander les permissions Meta strictement nécessaires au type de destination (profil professionnel ou Page) et au niveau d'accès réellement pris en charge.
-4. Vérifier les exigences d'examen de l'application et d'accès avancé avant de promettre une disponibilité publique.
-5. Les règles d'éligibilité du compte/Page peuvent limiter la création de directs.
+4. L'échange du code OAuth Meta est effectué côté serveur via l'endpoint de jeton Graph API ; le code envoie les paramètres d'échange en query string, comme attendu par cet endpoint.
+5. Vérifier les exigences d'examen de l'application et d'accès avancé avant de promettre une disponibilité publique.
+6. Les règles d'éligibilité du compte/Page peuvent limiter la création de directs.
 
 Portail : https://developers.facebook.com/apps/
 Documentation Live Videos : https://developers.facebook.com/docs/graph-api/reference/user/live_videos/
