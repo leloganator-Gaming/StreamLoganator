@@ -24,9 +24,11 @@ Studio web de gestion des configurations de diffusion multi-plateforme.
 
 ## Publication GitHub Pages
 
-Le workflow `.github/workflows/pages.yml` déploie le site à chaque push sur `main`.
+Le dépôt utilise le déploiement GitHub Pages depuis la branche `main` (dossier racine). Le workflow personnalisé de déploiement a été retiré pour éviter un conflit avec le déploiement natif de Pages.
 
-Dans GitHub, vérifiez **Settings → Pages → Build and deployment → Source: GitHub Actions**. Consultez ensuite l'onglet **Actions** pour voir l'état du dernier déploiement.
+- Vérifier le résultat dans l'onglet **Actions**.
+- Vérifier la configuration dans **Settings → Pages → Build and deployment → Deploy from a branch**, branche `main`, dossier `/ (root)`.
+- Adresse attendue : https://leloganator-gaming.github.io/StreamLoganator/
 
 ## Configuration Supabase Auth
 
@@ -36,7 +38,7 @@ Dans Supabase, ouvrez **Authentication → URL Configuration** et ajoutez l'URL 
 
 La sélection des plateformes et la sauvegarde des configurations fonctionnent, mais le relais vidéo multi-RTMP n'est pas encore installé. Le navigateur ne peut pas, à lui seul, redistribuer un flux vers plusieurs plateformes. Supabase Edge Functions ne sont pas un serveur média RTMP adapté à un flux vidéo continu.
 
-Pour activer le direct réel, il faudra un serveur média/relay dédié et des identifiants OAuth ou clés de diffusion fournis par chaque plateforme. Les clés doivent rester côté serveur, jamais dans le JavaScript public. Aucun service payant n'a été activé ni aucun coût supplémentaire engagé dans cette étape.
+La prochaine grande étape est décrite dans [docs/RELAIS_VIDEO.md](docs/RELAIS_VIDEO.md). Elle nécessitera un serveur média/relay dédié et des identifiants OAuth ou clés de diffusion fournis par chaque plateforme. Les clés doivent rester côté serveur, jamais dans le JavaScript public. Aucun service payant n'a été activé ni aucun coût supplémentaire engagé dans cette étape.
 
 ## Sécurité
 
