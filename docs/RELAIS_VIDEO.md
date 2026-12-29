@@ -21,13 +21,16 @@ Une seule source vidéo/audio doit être reçue une fois, puis redistribuée ver
 - Limiter le nombre de destinations et la durée des sessions selon les capacités du serveur.
 - Demander le consentement avant d'activer caméra et microphone ; afficher clairement quand la capture est active.
 
-## Choix techniques à faire avant le déploiement
+## Choix technique recommandé pour le premier prototype
 
-- Mode d'ingestion : WebRTC ou RTMP depuis un logiciel externe.
-- Serveur média : solution auto-hébergée ou service géré.
-- Sorties : RTMP/RTMPS pour les plateformes qui le prennent en charge.
-- Gestion des clés : stockage secret côté serveur, avec procédure de révocation.
-- Surveillance : état de chaque sortie, débit, erreurs et durée de diffusion.
+- **Serveur média : MediaMTX.** Il sait recevoir plusieurs protocoles de publication, notamment RTMP et WebRTC, puis transférer un flux vers des destinations externes RTMP. Le protocole d'entrée peut être différent du protocole de sortie.
+- **Entrée navigateur : WebRTC/WHIP**, après consentement explicite à la caméra et au microphone. Une entrée RTMP depuis OBS pourra servir de solution de test alternative.
+- **Sorties : RTMP/RTMPS** vers les destinations autorisées. Le transfert natif de MediaMTX est à privilégier lorsqu'il suffit ; FFmpeg ne sera ajouté que si un format, un codec ou un traitement l'exige.
+- **Encodage :** si FFmpeg est requis pour plusieurs sorties, son muxer `tee` permet de réutiliser un seul encodage au lieu d'encoder séparément pour chaque plateforme. Le mode FIFO peut isoler les sorties et mieux absorber les différences de latence.
+- **Contrôle :** une API de relais distincte authentifie l'utilisateur, vérifie la propriété de la session et configure les destinations à la demande. Les clés ne doivent jamais être dans le navigateur, les journaux ou les fichiers de configuration publics.
+- **Déploiement :** GitHub Pages reste l'interface et Supabase l'authentification/la base. Aucun des deux ne remplace un serveur média persistant. Le premier test sera local et privé ; aucun hébergement payant ne sera activé sans estimation et validation du coût.
+
+Références techniques : [MediaMTX — Forward streams](https://mediamtx.org/docs/features/forward), [FFmpeg — Tee muxer](https://www.ffmpeg.org/ffmpeg-formats.html).
 
 ## Ordre de réalisation
 
