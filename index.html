@@ -18,7 +18,7 @@
  <div class="brand"><div class="mark">S</div><div><h1>StreamLoganator</h1><p>Votre studio de diffusion multi-plateforme</p></div></div>
  <div class="top-right"><div class="status" id="status">Connexion à Supabase…</div><div id="topAccount" class="hidden"></div></div>
 </header>
-<section class="hero"><div class="eyebrow">Loganator stream</div><h2>Un studio. Plusieurs destinations.</h2><p>Gérez vos sessions, vos destinations et votre profil depuis un seul espace. L'aperçu caméra reste local tant que le relais vidéo n'est pas activé.</p></section>
+<section class="hero"><div class="eyebrow">Loganator stream</div><h2>Un studio. Plusieurs destinations.</h2><p>Gérez vos sessions, vos destinations et votre profil depuis un seul espace. L'aperçu caméra reste local. Un relais WebRTC local est disponible pour les tests.</p></section>
 
 <section id="authView" class="auth-wrap panel hidden">
  <h3 id="authTitle">Connexion au studio</h3><p class="sub">Connectez-vous ou créez votre compte StreamLoganator.</p>
@@ -58,7 +58,7 @@
    </div>
    <div class="controls"><button class="btn primary" id="saveSession">Enregistrer la configuration</button><button class="btn" id="newSession">Nouvelle session</button><button class="btn danger" id="deleteSession" disabled>Supprimer</button></div>
    <div class="message" id="saveMessage" aria-live="polite"></div>
-   <div class="notice" style="margin-top:13px"><strong>Le relais vidéo reste à installer</strong>La sélection et la sauvegarde des destinations fonctionnent. Pour envoyer réellement un direct vers plusieurs plateformes, il faut encore un serveur de relais vidéo et les autorisations de chaque plateforme. Le bouton de diffusion restera désactivé jusque-là.</div>
+   <div class="notice" style="margin-top:13px"><strong>Relais local en test — diffusion publique non activée</strong>Le serveur vidéo local est prêt et son démarrage est validé par GitHub Actions. Le test caméra vers relais se fait sur votre ordinateur. Le relais vers YouTube, Twitch, Kick et Facebook ainsi que leurs autorisations restent à intégrer.</div>
    <div class="controls"><button class="btn primary" disabled title="Relais vidéo non configuré">Lancer le direct</button></div>
   </section>
  </div>
@@ -87,7 +87,7 @@
    <div class="steps">
     <div class="step"><div class="num">1</div><p>Comptes et profils<span>Connexion et sauvegarde Supabase.</span></p></div>
     <div class="step"><div class="num">2</div><p>Configurations de direct<span>Sessions et destinations enregistrées.</span></p></div>
-    <div class="step"><div class="num">3</div><p>Relais vidéo sécurisé<span>Serveur de diffusion multi-plateforme à mettre en place.</span></p></div>
+    <div class="step"><div class="num">3</div><p>Relais vidéo local<span>Serveur MediaMTX prêt ; test caméra WebRTC à effectuer sur votre ordinateur.</span></p></div>
    </div>
   </section>
  </aside>
@@ -245,7 +245,7 @@
   whipResource=null;localPeer=null;
   $("startLocalRelay").disabled=!cameraStream;
   $("stopLocalRelay").disabled=true;
-  if(peer){try{peer.getSenders().forEach(sender=>{try{sender.track?.stop()}catch{}});peer.close()}catch{}}
+  if(peer){try{peer.close()}catch{}}
   if(resource){try{await fetch(resource,{method:"DELETE",mode:"cors"})}catch{}}
   $("relayMessage").textContent="Relais local arrêté.";
  }
