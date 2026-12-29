@@ -10,4 +10,3 @@ services:
       - "127.0.0.1:8189:8189/udp"
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
-    command: ["/mediamtx", "/mediamtx.yml"]
