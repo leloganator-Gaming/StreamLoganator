@@ -1,0 +1,41 @@
+name: Validate local video relay
+
+on:
+  push:
+    paths:
+      - "docker-compose.yml"
+      - "mediamtx.yml"
+      - ".github/workflows/validate-local-relay.yml"
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "mediamtx.yml"
+      - ".github/workflows/validate-local-relay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Compose syntax
+        run: docker compose config --quiet
+
+      - name: Start MediaMTX with local-only port bindings
+        run: docker compose up -d
+
+      - name: Check that MediaMTX stays running
+        run: |
+          sleep 5
+          docker compose ps --services --filter status=running | grep -qx mediamtx
+          docker compose logs --no-color mediamtx
+
+      - name: Stop test container
+        if: always()
+        run: docker compose down --volumes
