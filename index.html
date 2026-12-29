@@ -111,7 +111,7 @@
   if(profile.avatar_url){const {data:pic}=await supabase.storage.from("stream-assets").createSignedUrl(profile.avatar_url,1800);if(pic?.signedUrl)$("avatarPreview").innerHTML='<img alt="Photo de profil" src="'+pic.signedUrl+'">'}
  }
  async function loadSessions(){
-  const {data,error}=await supabase.from("stream_sessions").select("id,title,status,visibility,created_at,updated_at").order("created_at",{ascending:false});
+  const {data,error}=await supabase.from("stream_sessions").select("id,title,description,status,visibility,created_at,updated_at").order("created_at",{ascending:false});
   if(error)throw error;sessions=data||[];$("sessionCount").textContent=String(sessions.length);renderSessions();
  }
  function renderSessions(){
