@@ -24,7 +24,7 @@ Cette URI doit être identique caractère par caractère dans les réglages de c
 3. Configurer l'écran de consentement OAuth (nom StreamLoganator, e-mail d'assistance, domaine et politique de confidentialité).
 4. Créer un identifiant OAuth de type application Web.
 5. Ajouter l'URI de retour ci-dessus.
-6. Demander uniquement le scope YouTube requis pour les opérations réellement implémentées. L'API Live exige OAuth utilisateur ; un compte de service ne convient pas pour agir sur une chaîne YouTube personnelle.
+6. Le code actuel demande `youtube.readonly` pour identifier la chaîne et afficher son nom. L'API Live exigera ensuite un scope de gestion de chaîne adapté avant l'activation du relais. L'API Live exige OAuth utilisateur ; un compte de service ne convient pas pour agir sur une chaîne YouTube personnelle.
 
 Console : https://console.cloud.google.com/apis/credentials
 Documentation OAuth Live : https://developers.google.com/youtube/v3/live/authentication
