@@ -138,6 +138,28 @@ async function start(req: Request) {
   if (provider === "youtube") url.searchParams.set("prompt", "consent");
   return json({ authorization_url: url.toString() });
 }
+
+async function connectionStatus(req: Request) {
+  const user = await getUser(req);
+  if (!user) return json({ error: "unauthorized" }, 401);
+  const admin = getAdmin();
+  const { data, error } = await admin.schema("private").from("platform_connections")
+    .select("provider,provider_username,updated_at").eq("user_id", user.id);
+  if (error) return json({ error: "status_unavailable" }, 500);
+  return json({ connections: data ?? [] });
+}
+async function disconnectProvider(req: Request) {
+  const user = await getUser(req);
+  if (!user) return json({ error: "unauthorized" }, 401);
+  const body = await req.json().catch(() => ({}));
+  const provider = providerName(body.provider);
+  if (!provider) return json({ error: "unsupported_provider" }, 400);
+  const { error } = await getAdmin().schema("private").from("platform_connections")
+    .delete().eq("user_id", user.id).eq("provider", provider);
+  if (error) return json({ error: "disconnect_failed" }, 500);
+  return json({ success: true });
+}
+
 async function callback(req: Request) {
   const incoming = new URL(req.url);
   const state = incoming.searchParams.get("state");
@@ -198,8 +220,10 @@ Deno.serve(async (req: Request) => {
   try {
     if (req.method === "POST") {
       const body = await req.clone().json().catch(() => ({}));
-      if (body.action !== "start") return json({ error: "invalid_action" }, 400);
-      return await start(req);
+      if (body.action === "start") return await start(req);
+      if (body.action === "status") return await connectionStatus(req);
+      if (body.action === "disconnect") return await disconnectProvider(req);
+      return json({ error: "invalid_action" }, 400);
     }
     if (req.method === "GET") return await callback(req);
     return json({ error: "method_not_allowed" }, 405);
