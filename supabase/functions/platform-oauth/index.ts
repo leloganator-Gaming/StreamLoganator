@@ -186,11 +186,19 @@ async function callback(req: Request) {
     grant_type: "authorization_code", redirect_uri: row.redirect_uri,
     code_verifier: verifier,
   });
-  const tokenResponse = await fetch(cfg.token, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
-    body: form,
-  });
+  // Meta's OAuth access-token endpoint expects the authorization-code
+  // exchange as query parameters; the other providers accept form-encoded POST.
+  const tokenUrl = new URL(cfg.token);
+  const tokenResponse = provider === "facebook"
+    ? await fetch((() => {
+        for (const [key, value] of form.entries()) tokenUrl.searchParams.set(key, value);
+        return tokenUrl.toString();
+      })(), { method: "GET", headers: { "Accept": "application/json" } })
+    : await fetch(cfg.token, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+        body: form,
+      });
   const tokenData = await tokenResponse.json().catch(() => ({}));
   if (!tokenResponse.ok || !tokenData.access_token) return fail("token_exchange_failed");
   const headers: Record<string, string> = { Authorization: `Bearer ${tokenData.access_token}` };
