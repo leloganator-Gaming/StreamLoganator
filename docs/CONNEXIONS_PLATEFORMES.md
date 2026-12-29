@@ -1,0 +1,84 @@
+# Connexion des plateformes — StreamLoganator
+
+État : préparation technique. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
+
+## Architecture obligatoire
+
+- Le navigateur ne reçoit jamais de client secret, de refresh token ou de clé de diffusion.
+- Les démarrages OAuth et les échanges de codes doivent passer par une Supabase Edge Function.
+- Utiliser Authorization Code + PKCE quand la plateforme le prend en charge, un paramètre `state` aléatoire à usage unique, une URI de redirection exacte et une validation côté serveur.
+- Les jetons doivent être chiffrés avant stockage et accessibles uniquement par le serveur.
+- Ne demander que les permissions indispensables et permettre la révocation/déconnexion.
+- Une connexion de compte ne crée pas à elle seule un direct : le relais vidéo multi-destinations reste un composant séparé.
+
+## URI de retour à enregistrer
+
+`https://zmxbbiyqkdzvkhnxevjh.supabase.co/functions/v1/platform-oauth/callback`
+
+Cette URI doit être identique caractère par caractère dans les réglages de chaque application développeur. Si le nom ou l'URL de la fonction change, il faudra aussi modifier les URI enregistrées.
+
+## YouTube Live
+
+1. Créer/sélectionner un projet dans Google Cloud Console.
+2. Activer YouTube Data API v3 et YouTube Live Streaming API si elle est présentée séparément dans la console.
+3. Configurer l'écran de consentement OAuth (nom StreamLoganator, e-mail d'assistance, domaine et politique de confidentialité).
+4. Créer un identifiant OAuth de type application Web.
+5. Ajouter l'URI de retour ci-dessus.
+6. Demander uniquement le scope YouTube requis pour les opérations réellement implémentées. L'API Live exige OAuth utilisateur ; un compte de service ne convient pas pour agir sur une chaîne YouTube personnelle.
+
+Console : https://console.cloud.google.com/apis/credentials
+Documentation OAuth Live : https://developers.google.com/youtube/v3/live/authentication
+Documentation identifiants : https://developers.google.com/youtube/data/live/registering_an_application
+
+Secrets à configurer côté serveur : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+## Twitch
+
+1. Enregistrer StreamLoganator dans le portail développeur Twitch.
+2. Ajouter l'URI de retour exacte.
+3. Conserver le Client ID et le Client Secret uniquement dans les secrets Supabase.
+4. Utiliser Authorization Code Grant côté serveur (ou PKCE selon le type d'application), vérifier `state`, demander les scopes minimaux puis gérer l'expiration/révocation des jetons.
+
+Portail : https://dev.twitch.tv/console/apps
+Documentation OAuth : https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/
+
+Secrets : `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`.
+
+## Kick
+
+1. Se connecter au compte Kick, activer l'authentification à deux facteurs, puis ouvrir Account Settings > Developer.
+2. Créer une application et renseigner l'URI de retour exacte.
+3. Utiliser OAuth 2.1 Authorization Code Grant avec PKCE S256 et un `state` aléatoire.
+4. Demander seulement les scopes nécessaires. `user:read` et `channel:read` suffisent à identifier/lire le compte ; les scopes d'écriture ou `streamkey:read` ne doivent être demandés que si une fonction correspondante est réellement mise en œuvre et justifiée.
+
+Portail : https://kick.com/settings/developer
+Documentation officielle OAuth : https://github.com/KickEngineering/KickDevDocs/blob/main/getting-started/generating-tokens-oauth2-flow.md
+Configuration d'application : https://github.com/KickEngineering/KickDevDocs/blob/main/getting-started/kick-apps-setup.md
+Scopes : https://github.com/KickEngineering/KickDevDocs/blob/main/scopes/scopes.md
+
+Secrets : `KICK_CLIENT_ID`, `KICK_CLIENT_SECRET`.
+
+## Facebook Live
+
+1. Créer une application Meta dans Meta for Developers et ajouter le produit/API Facebook Login adapté.
+2. Configurer l'URL OAuth de redirection exacte et les domaines autorisés.
+3. Demander les permissions Meta strictement nécessaires au type de destination (profil professionnel ou Page) et au niveau d'accès réellement pris en charge.
+4. Vérifier les exigences d'examen de l'application et d'accès avancé avant de promettre une disponibilité publique.
+5. Les règles d'éligibilité du compte/Page peuvent limiter la création de directs.
+
+Portail : https://developers.facebook.com/apps/
+Documentation Live Videos : https://developers.facebook.com/docs/graph-api/reference/user/live_videos/
+
+Secrets : `META_APP_ID`, `META_APP_SECRET`.
+
+## Secrets communs à prévoir dans Supabase
+
+- `APP_BASE_URL` : URL publique GitHub Pages de StreamLoganator.
+- `OAUTH_ENCRYPTION_KEY` : clé aléatoire de 32 octets encodée en base64, utilisée pour chiffrer les jetons avant stockage.
+- Les identifiants développeur listés pour chaque fournisseur.
+
+Ne jamais placer ces valeurs dans `index.html`, GitHub, une issue, un chat public ou un journal de débogage. Ne jamais demander à un utilisateur de coller ici un Client Secret ou un jeton de compte.
+
+## Limites fonctionnelles
+
+OAuth relie et autorise un compte. Pour démarrer réellement un live, il faudra ensuite un moteur de relais vidéo et une intégration API/ingest compatible avec chaque plateforme. Ne pas afficher « connecté » avant validation du callback et du compte côté serveur ; ne pas afficher « en direct » avant confirmation du moteur vidéo.
