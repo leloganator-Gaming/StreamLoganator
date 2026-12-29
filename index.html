@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <title>StreamLoganator — Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10100f;--panel:#1a1a17;--panel2:#22221d;--line:#39372b;--gold:#d8b45b;--gold2:#f0d58b;--muted:#a9a596;--text:#f6f2e8;--green:#8bc49a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39301a 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    button,select{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:28px 22px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:21px;box-shadow:0 0 24px #d8b45b20}.brand h1{font-size:20px;letter-spacing:.3px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}.status:before{content:"";display:inline-block;width:7px;height:7px;background:#888;border-radius:50%;margin-right:8px}.hero{margin:0 0 22px}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.hero h2{font-size:clamp(27px,4vw,40px);line-height:1.1;margin:8px 0}.hero p{color:var(--muted);max-width:720px;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:18px}.panel{background:linear-gradient(145deg,#20201b,#171714);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel h3{margin:0;font-size:16px}.sub{color:var(--muted);font-size:12px}.preview{aspect-ratio:16/9;background:#080807;border:1px solid #44402e;border-radius:13px;overflow:hidden;display:grid;place-items:center;position:relative}.preview video{width:100%;height:100%;object-fit:contain;background:#080807}.placeholder{text-align:center;color:var(--muted);padding:20px}.placeholder .cam{font-size:36px;color:var(--gold);display:block;margin-bottom:8px}.preview-tag{position:absolute;left:12px;top:12px;background:#080807c9;border:1px solid #ffffff20;border-radius:8px;padding:5px 8px;font-size:11px;color:#ddd;z-index:1}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:650}.btn.primary{background:linear-gradient(135deg,#f0d58b,#bd9137);border-color:#e7c56e;color:#17140c}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(1.1)}.side{display:grid;gap:18px;align-content:start}.platforms{display:grid;gap:9px}.platform{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#171714}.platform input{accent-color:var(--gold);width:16px;height:16px}.platform .name{font-weight:650;flex:1}.platform small{color:var(--muted);font-size:11px}.platform .dot{width:8px;height:8px;border-radius:50%;background:#666}.platform.selected{border-color:#8f753d;background:#282317}.notice{border:1px solid #66532e;background:#2b2416;border-radius:12px;padding:12px;color:#e6d6ae;font-size:12px}.notice strong{display:block;color:var(--gold2);margin-bottom:3px}.steps{display:grid;gap:12px;margin-top:4px}.step{display:flex;gap:10px;align-items:flex-start}.num{width:24px;height:24px;flex:none;border-radius:8px;background:#3a301b;color:var(--gold2);display:grid;place-items:center;font-size:12px;font-weight:800}.step p{margin:0;font-size:13px}.step span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.footer{margin-top:20px;color:#898575;font-size:11px;text-align:center}.hidden{display:none!important}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}}@media(max-width:560px){.shell{padding:18px 13px 32px}.top{align-items:flex-start}.status{font-size:10px}.side{grid-template-columns:1fr}.panel{padding:14px}.brand h1{font-size:17px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">S</div><div><h1>StreamLoganator</h1><p>Votre studio de diffusion multi-plateforme</p></div></div>
+      <div class="status" id="status">Studio prêt · aperçu désactivé</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Loganator stream</div>
+      <h2>Un studio. Plusieurs destinations.</h2>
+      <p>Préparez votre caméra, vérifiez votre aperçu et choisissez les plateformes à cibler. Le relais vidéo serveur sera nécessaire avant toute diffusion réelle.</p>
+    </section>
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head"><div><h3>Aperçu caméra</h3><div class="sub">Flux local visible uniquement dans ce navigateur</div></div><span class="sub" id="cameraState">Non connecté</span></div>
+        <div class="preview">
+          <span class="preview-tag">APERÇU LOCAL</span>
+          <video id="video" autoplay muted playsinline class="hidden"></video>
+          <div class="placeholder" id="placeholder"><span class="cam">▣</span><strong>Votre aperçu apparaîtra ici</strong><div class="sub">Autorisez l'accès à la caméra pour commencer.</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="startPreview">Activer la caméra</button>
+          <button class="btn" id="stopPreview" disabled>Arrêter l'aperçu</button>
+          <button class="btn" id="flip" disabled>Changer de caméra</button>
+        </div>
+        <p class="sub" id="cameraMessage" aria-live="polite">Aucune image n'est envoyée à une plateforme pour le moment.</p>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <div class="panel-head"><h3>Destinations</h3><span class="sub">Sélection</span></div>
+          <div class="platforms">
+            <label class="platform"><input type="checkbox" checked><span class="name">YouTube Live</span><small>À connecter</small></label>
+            <label class="platform"><input type="checkbox"><span class="name">Twitch</span><small>À connecter</small></label>
+            <label class="platform"><input type="checkbox"><span class="name">Kick</span><small>À connecter</small></label>
+            <label class="platform"><input type="checkbox"><span class="name">Facebook Live</span><small>À connecter</small></label>
+          </div>
+          <div class="notice" style="margin-top:13px"><strong>Diffusion non activée</strong>Les destinations sont préparées dans l'interface. Il manque le serveur relais sécurisé pour distribuer le flux.</div>
+          <div class="controls"><button class="btn primary" id="goLive" disabled title="Le relais vidéo n'est pas encore configuré">Lancer le direct</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Prochaines étapes</h3></div>
+          <div class="steps">
+            <div class="step"><div class="num">1</div><p>Relier les comptes<span>Connexion sécurisée aux plateformes.</span></p></div>
+            <div class="step"><div class="num">2</div><p>Installer le relais vidéo<span>Ingestion du flux et redistribution multi-RTMP.</span></p></div>
+            <div class="step"><div class="num">3</div><p>Connecter Supabase<span>Comptes, profils et préférences du studio.</span></p></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+    <div class="footer">StreamLoganator · Prototype du studio · Aucune diffusion ni aucun enregistrement n'est effectué.</div>
+  </main>
+  <script>
+    const video = document.getElementById('video');
+    const placeholder = document.getElementById('placeholder');
+    const status = document.getElementById('status');
+    const cameraState = document.getElementById('cameraState');
+    const message = document.getElementById('cameraMessage');
+    const start = document.getElementById('startPreview');
+    const stop = document.getElementById('stopPreview');
+    const flip = document.getElementById('flip');
+    let stream = null;
+    let facing = 'user';
+    async function startCamera(){
+      if(!navigator.mediaDevices?.getUserMedia){
+        message.textContent = 'Caméra indisponible : ouvrez ce site en HTTPS ou sur localhost avec un navigateur compatible.';
+        return;
+      }
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        start.disabled = true; stop.disabled = false; flip.disabled = false;
+        cameraState.textContent = 'Connectée';
+        status.textContent = 'Aperçu local actif';
+        message.textContent = 'Caméra active dans votre navigateur. Le flux reste local et n’est pas diffusé.';
+      }catch(error){
+        message.textContent = error.name === 'NotAllowedError' ? 'Accès caméra refusé. Autorisez la caméra dans les paramètres du navigateur.' : 'Impossible d’activer la caméra : ' + error.message;
+      }
+    }
+    function stopCamera(){
+      if(stream) stream.getTracks().forEach(track=>track.stop());
+      stream = null; video.srcObject = null; video.classList.add('hidden'); placeholder.classList.remove('hidden');
+      start.disabled = false; stop.disabled = true; flip.disabled = true;
+      cameraState.textContent = 'Non connecté'; status.textContent = 'Studio prêt · aperçu désactivé';
+      message.textContent = 'Aucune image n’est envoyée à une plateforme.';
+    }
+    start.addEventListener('click',startCamera);
+    stop.addEventListener('click',stopCamera);
+    flip.addEventListener('click',async()=>{facing = facing === 'user' ? 'environment' : 'user'; stopCamera(); await startCamera();});
+    document.querySelectorAll('.platform input').forEach(input=>{
+      input.addEventListener('change',()=>input.closest('.platform').classList.toggle('selected',input.checked));
+      input.dispatchEvent(new Event('change'));
+    });
+    window.addEventListener('pagehide',stopCamera);
+  </script>
+</body>
+</html>
