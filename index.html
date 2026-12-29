@@ -39,6 +39,9 @@
    <div class="panel-head"><div><h3>Aperçu caméra</h3><div class="sub">Flux local — rien n'est diffusé à ce stade</div></div><span class="pill" id="cameraState">DÉSACTIVÉ</span></div>
    <div class="preview"><span class="preview-tag">APERÇU LOCAL</span><video id="video" autoplay muted playsinline class="hidden"></video><div class="placeholder" id="placeholder"><span class="cam">▣</span><strong>Votre aperçu apparaîtra ici</strong><div class="sub">Autorisez la caméra pour commencer.</div></div></div>
    <div class="controls"><button class="btn primary" id="startPreview">Activer la caméra</button><button class="btn" id="stopPreview" disabled>Arrêter l'aperçu</button><button class="btn" id="flip" disabled>Changer de caméra</button></div>
+   <div class="notice info" style="margin-top:12px"><strong>Test local uniquement</strong>Le bouton ci-dessous envoie la vidéo de votre caméra vers MediaMTX sur ce même ordinateur (127.0.0.1). Aucun site public ni réseau social ne reçoit ce flux.</div>
+   <div class="controls"><button class="btn primary" id="startLocalRelay" disabled>Tester le relais local</button><button class="btn danger" id="stopLocalRelay" disabled>Arrêter le relais</button></div>
+   <p class="sub" id="relayMessage" aria-live="polite">Démarrez d'abord l'aperçu caméra et le serveur local.</p>
    <p class="sub" id="cameraMessage" aria-live="polite">La caméra n'est pas connectée.</p>
   </section>
   <section class="panel">
@@ -99,7 +102,8 @@
  const $ = id => document.getElementById(id);
  const status = $("status");
  const authView = $("authView"), appView = $("appView");
- let supabase = null, user = null, selectedSession = null, sessions = [], authMode = "login", cameraStream = null, facing = "user", profile = null;
+ let supabase = null, user = null, selectedSession = null, sessions = [], authMode = "login", cameraStream = null, facing = "user", profile = null, localPeer = null, whipResource = null, relayBusy = false;
+ const LOCAL_WHIP_ENDPOINT = "http://127.0.0.1:8889/mystream/whip";
  const platformNames = {youtube:"YouTube Live",twitch:"Twitch",kick:"Kick",facebook:"Facebook Live"};
  function msg(id,text,type=""){const el=$(id);el.textContent=text;el.className="message"+(type?" "+type:"")}
  function setStatus(text,online=false){status.textContent=text;status.classList.toggle("online",online)}
@@ -232,11 +236,53 @@
  $("signOut").addEventListener("click",async()=>{stopCamera();await supabase.auth.signOut();user=null;selectedSession=null;showAuth();setAuthMode("login")});
  $("startPreview").addEventListener("click",async()=>{
   if(!navigator.mediaDevices?.getUserMedia){$("cameraMessage").textContent="Caméra indisponible : utilisez HTTPS et un navigateur compatible.";return}
-  try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});$("video").srcObject=cameraStream;$("video").classList.remove("hidden");$("placeholder").classList.add("hidden");$("startPreview").disabled=true;$("stopPreview").disabled=false;$("flip").disabled=false;$("cameraState").textContent="ACTIVE";$("cameraMessage").textContent="Aperçu local actif. Le flux n'est pas envoyé ni enregistré."}
+  try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});$("video").srcObject=cameraStream;$("video").classList.remove("hidden");$("placeholder").classList.add("hidden");$("startPreview").disabled=true;$("stopPreview").disabled=false;$("flip").disabled=false;$("cameraState").textContent="ACTIVE";$("cameraMessage").textContent="Aperçu local actif. Le flux n'est pas envoyé ni enregistré.";$("startLocalRelay").disabled=false}
   catch(e){$("cameraMessage").textContent=e.name==="NotAllowedError"?"Accès caméra refusé. Autorisez la caméra dans le navigateur.":e.message}
  });
- function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$("video").srcObject=null;$("video").classList.add("hidden");$("placeholder").classList.remove("hidden");$("startPreview").disabled=false;$("stopPreview").disabled=true;$("flip").disabled=true;$("cameraState").textContent="DÉSACTIVÉ";$("cameraMessage").textContent="La caméra n'est pas connectée."}
- $("stopPreview").addEventListener("click",stopCamera);$("flip").addEventListener("click",async()=>{facing=facing==="user"?"environment":"user";stopCamera();$("startPreview").click()});window.addEventListener("pagehide",stopCamera);
+ function stopCamera(){void stopLocalRelay();if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$("video").srcObject=null;$("video").classList.add("hidden");$("placeholder").classList.remove("hidden");$("startPreview").disabled=false;$("stopPreview").disabled=true;$("flip").disabled=true;$("cameraState").textContent="DÉSACTIVÉ";$("cameraMessage").textContent="La caméra n'est pas connectée.";$("startLocalRelay").disabled=true;$("relayMessage").textContent="Démarrez d'abord l'aperçu caméra et le serveur local."}
+ async function stopLocalRelay(){
+  const resource=whipResource, peer=localPeer;
+  whipResource=null;localPeer=null;
+  $("startLocalRelay").disabled=!cameraStream;
+  $("stopLocalRelay").disabled=true;
+  if(peer){try{peer.getSenders().forEach(sender=>{try{sender.track?.stop()}catch{}});peer.close()}catch{}}
+  if(resource){try{await fetch(resource,{method:"DELETE",mode:"cors"})}catch{}}
+  $("relayMessage").textContent="Relais local arrêté.";
+ }
+ async function startLocalRelay(){
+  if(!cameraStream||relayBusy||localPeer)return;
+  relayBusy=true;$("startLocalRelay").disabled=true;$("relayMessage").textContent="Connexion au serveur local…";
+  let peer=null,resource=null;
+  try{
+   peer=new RTCPeerConnection({iceServers:[]});
+   localPeer=peer;
+   cameraStream.getVideoTracks().forEach(track=>peer.addTrack(track,cameraStream));
+   const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+   if(peer.iceGatheringState!=="complete")await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("Délai dépassé pendant la préparation WebRTC.")),10000);
+    peer.addEventListener("icegatheringstatechange",()=>{if(peer.iceGatheringState==="complete"){clearTimeout(timer);resolve()}});
+   });
+   const response=await fetch(LOCAL_WHIP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/sdp","Accept":"application/sdp"},body:peer.localDescription.sdp});
+   if(!response.ok)throw new Error("MediaMTX a répondu HTTP "+response.status+". Vérifiez que le serveur local est démarré.");
+   const answer=await response.text();
+   const locationHeader=response.headers.get("Location");
+   if(locationHeader)resource=new URL(locationHeader,LOCAL_WHIP_ENDPOINT).toString();
+   if(!answer.includes("v="))throw new Error("Réponse WebRTC du serveur invalide.");
+   await peer.setRemoteDescription({type:"answer",sdp:answer});
+   whipResource=resource;
+   $("stopLocalRelay").disabled=false;
+   $("relayMessage").textContent=resource?"Relais local actif. Votre vidéo reste sur cet ordinateur.":"Relais établi, mais le serveur n'a pas fourni l'adresse de session pour l'arrêt propre.";
+  }catch(e){
+   if(resource){try{await fetch(resource,{method:"DELETE"})}catch{}}
+   if(peer){try{peer.close()}catch{}}
+   if(localPeer===peer)localPeer=null;
+   $("relayMessage").textContent=(e.message||"Connexion au relais impossible.")+" Vérifiez Docker et l'autorisation d'accès au réseau local du navigateur.";
+   $("startLocalRelay").disabled=!cameraStream;
+  }finally{relayBusy=false}
+ }
+ $("startLocalRelay").addEventListener("click",startLocalRelay);
+ $("stopLocalRelay").addEventListener("click",stopLocalRelay);
+ $("stopPreview").addEventListener("click",stopCamera);$("flip").addEventListener("click",async()=>{facing=facing==="user"?"environment":"user";stopCamera();$("startPreview").click()});window.addEventListener("pagehide",()=>{if(whipResource){try{fetch(whipResource,{method:"DELETE",keepalive:true})}catch{}}stopCamera()});
  document.querySelectorAll("#platforms .platform").forEach(x=>x.classList.toggle("selected",x.querySelector("input").checked));
  if(!window.supabase?.createClient){setStatus("Bibliothèque Supabase indisponible");showAuth();msg("authMessage","Impossible de charger la bibliothèque de connexion. Rechargez la page.","error");return}
  supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
