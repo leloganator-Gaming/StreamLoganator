@@ -119,6 +119,8 @@ async function start(req: Request) {
   const verifier = randomHex(48);
   const challenge = await pkceChallenge(verifier);
   const admin = getAdmin();
+  // Remove expired one-time state records before creating a new authorization attempt.
+  await admin.from("platform_oauth_states").delete().lt("expires_at", new Date().toISOString());
   const { error } = await admin.from("platform_oauth_states").insert({
     state_hash: await sha256(state), user_id: user.id, provider,
     pkce_verifier_ciphertext: await encrypt(verifier), redirect_uri: CALLBACK_URL,
