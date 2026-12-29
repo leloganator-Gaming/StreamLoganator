@@ -119,7 +119,7 @@ async function start(req: Request) {
   const verifier = randomHex(48);
   const challenge = await pkceChallenge(verifier);
   const admin = getAdmin();
-  const { error } = await admin.schema("private").from("platform_oauth_states").insert({
+  const { error } = await admin.from("platform_oauth_states").insert({
     state_hash: await sha256(state), user_id: user.id, provider,
     pkce_verifier_ciphertext: await encrypt(verifier), redirect_uri: CALLBACK_URL,
     expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
@@ -143,7 +143,7 @@ async function connectionStatus(req: Request) {
   const user = await getUser(req);
   if (!user) return json({ error: "unauthorized" }, 401);
   const admin = getAdmin();
-  const { data, error } = await admin.schema("private").from("platform_connections")
+  const { data, error } = await admin.from("platform_connections")
     .select("provider,provider_username,updated_at").eq("user_id", user.id);
   if (error) return json({ error: "status_unavailable" }, 500);
   return json({ connections: data ?? [] });
@@ -154,7 +154,7 @@ async function disconnectProvider(req: Request) {
   const body = await req.json().catch(() => ({}));
   const provider = providerName(body.provider);
   if (!provider) return json({ error: "unsupported_provider" }, 400);
-  const { error } = await getAdmin().schema("private").from("platform_connections")
+  const { error } = await getAdmin().from("platform_connections")
     .delete().eq("user_id", user.id).eq("provider", provider);
   if (error) return json({ error: "disconnect_failed" }, 500);
   return json({ success: true });
@@ -205,7 +205,7 @@ async function callback(req: Request) {
   const providerUserId = String(identity.id ?? identity.sub);
   const username = identity.display_name ?? identity.name ?? identity.username ?? identity.login ?? null;
   const expiresAt = tokenData.expires_in ? new Date(Date.now() + Number(tokenData.expires_in) * 1000).toISOString() : null;
-  const { error: saveError } = await admin.schema("private").from("platform_connections").upsert({
+  const { error: saveError } = await admin.from("platform_connections").upsert({
     user_id: row.user_id, provider, provider_user_id: providerUserId,
     provider_username: username, encrypted_access_token: await encrypt(tokenData.access_token),
     encrypted_refresh_token: tokenData.refresh_token ? await encrypt(tokenData.refresh_token) : null,
