@@ -1,6 +1,6 @@
 # Connexion des plateformes — StreamLoganator
 
-État : préparation technique. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
+État : la fonction Supabase `platform-oauth` est déployée (version 4), le stockage chiffré des jetons est en place et l'interface GitHub Pages contient les commandes de connexion/déconnexion. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
 
 ## Architecture obligatoire
 
@@ -73,9 +73,20 @@ Secrets : `META_APP_ID`, `META_APP_SECRET`.
 
 ## Secrets communs à prévoir dans Supabase
 
-- `APP_BASE_URL` : URL publique GitHub Pages de StreamLoganator.
-- `OAUTH_ENCRYPTION_KEY` : clé aléatoire de 32 octets encodée en base64, utilisée pour chiffrer les jetons avant stockage.
-- Les identifiants développeur listés pour chaque fournisseur.
+- `APP_BASE_URL` : `https://leloganator-gaming.github.io/StreamLoganator/`.
+- `OAUTH_CALLBACK_URL` : `https://zmxbbiyqkdzvkhnxevjh.supabase.co/functions/v1/platform-oauth/callback` (facultatif : cette valeur est déjà celle par défaut du code).
+- `OAUTH_ENCRYPTION_KEY` : clé aléatoire de 32 octets encodée en base64, utilisée pour chiffrer les jetons avant stockage. À générer localement avec `openssl rand -base64 32`.
+- `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` pour YouTube.
+- `TWITCH_CLIENT_ID` et `TWITCH_CLIENT_SECRET` pour Twitch.
+- `KICK_CLIENT_ID` et `KICK_CLIENT_SECRET` pour Kick.
+- `META_APP_ID` et `META_APP_SECRET` pour Facebook.
+- `META_GRAPH_VERSION` : version Graph API approuvée par votre application Meta (facultatif ; valeur par défaut du code : `v25.0`).
+
+### Où les ajouter
+
+Dans Supabase : projet `StreamLoganator` → Edge Functions → Secrets. Ajouter les paires clé/valeur ci-dessus, puis enregistrer. Ces secrets ne doivent jamais être placés dans le dépôt GitHub. Les variables de plateforme sont nécessaires uniquement pour les plateformes que vous avez configurées ; la clé `OAUTH_ENCRYPTION_KEY` est indispensable au stockage sécurisé.
+
+Après l'ajout des secrets, revenir sur le site, se connecter, puis utiliser le bouton « Connecter » de la plateforme voulue. L'interface affiche les comptes connectés et permet de les déconnecter.
 
 Ne jamais placer ces valeurs dans `index.html`, GitHub, une issue, un chat public ou un journal de débogage. Ne jamais demander à un utilisateur de coller ici un Client Secret ou un jeton de compte.
 
