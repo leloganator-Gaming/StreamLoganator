@@ -19,6 +19,21 @@ Cette URI doit être identique caractère par caractère dans les réglages de c
 
 ## YouTube Live
 
+### Configuration Google à faire en premier
+
+- Dans Google Cloud Console, créez un projet dédié nommé `StreamLoganator` (ou sélectionnez le projet déjà prévu).
+- Activez **YouTube Data API v3**. L'API Live Streaming utilise cette API.
+- Dans Google Auth Platform, configurez l'écran de consentement. Pour les premiers essais, gardez l'application en mode **Testing** et ajoutez uniquement les comptes Google autorisés comme testeurs.
+- Créez un identifiant OAuth de type **Web application**.
+- Dans **Authorized redirect URIs**, ajoutez exactement l'URI ci-dessous. Le flux serveur n'a pas besoin d'une origine JavaScript autorisée.
+- Copiez le Client ID et le Client Secret directement dans les secrets Supabase ; ne les transmettez pas dans le chat et ne les commitez pas dans GitHub.
+
+URI de retour exacte :
+
+`https://zmxbbiyqkdzvkhnxevjh.supabase.co/functions/v1/platform-oauth/callback`
+
+Le premier raccordement demande uniquement `youtube.readonly` pour identifier la chaîne. C'est volontairement limité. La création et la gestion d'une diffusion YouTube nécessiteront une autorisation supplémentaire `https://www.googleapis.com/auth/youtube` au moment où cette fonctionnalité sera ajoutée ; cette permission plus large ne doit pas être demandée avant d'être utile. YouTube exige également que la chaîne soit activée et éligible au direct.
+
 1. Créer/sélectionner un projet dans Google Cloud Console.
 2. Activer YouTube Data API v3 et YouTube Live Streaming API si elle est présentée séparément dans la console.
 3. Configurer l'écran de consentement OAuth (nom StreamLoganator, e-mail d'assistance, domaine et politique de confidentialité).
