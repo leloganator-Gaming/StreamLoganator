@@ -73,6 +73,13 @@
    <div class="list" id="sessionList"><div class="sub">Chargement…</div></div>
   </section>
   <section class="panel">
+   <div class="panel-head"><h3>Comptes de diffusion</h3><span class="pill">OAUTH</span></div>
+   <div class="sub" style="margin-bottom:12px">Reliez vos comptes de plateforme. Les autorisations sont demandées directement par chaque service.</div>
+   <div id="connectionList" class="list"><div class="sub">Chargement des connexions…</div></div>
+   <div class="message" id="connectionMessage" aria-live="polite"></div>
+   <div class="notice info" style="margin-top:10px">La connexion sécurisée est installée. Les identifiants développeur des plateformes doivent encore être ajoutés dans les secrets Supabase avant de pouvoir lancer l'autorisation.</div>
+  </section>
+  <section class="panel">
    <div class="panel-head"><h3>Étapes du projet</h3></div>
    <div class="steps">
     <div class="step"><div class="num">1</div><p>Comptes et profils<span>Connexion et sauvegarde Supabase.</span></p></div>
@@ -163,10 +170,48 @@
   }catch(e){msg("profileMessage",e.message||"Erreur de profil.","error")}
   finally{$("saveProfile").disabled=false}
  }
+ async function refreshPlatformConnections(){
+  const {data,error}=await supabase.functions.invoke("platform-oauth",{body:{action:"status"}});
+  if(error)throw error;
+  const connected=new Map((data?.connections||[]).map(x=>[x.provider,x]));
+  const root=$("connectionList");root.innerHTML="";
+  Object.entries(platformNames).forEach(([provider,label])=>{
+   const info=connected.get(provider);const row=document.createElement("div");row.className="session";
+   const details=document.createElement("span");details.style.flex="1";
+   const name=document.createElement("strong");name.textContent=label;
+   const state=document.createElement("small");state.textContent=info?(info.provider_username||"Compte connecté"):"Non connecté";
+   details.append(name,state);
+   const button=document.createElement("button");button.type="button";button.className="btn small-btn"+(info?" ghost":" primary");button.textContent=info?"Déconnecter":"Connecter";
+   button.addEventListener("click",()=>info?disconnectPlatform(provider,button):connectPlatform(provider,button));
+   row.append(details,button);root.appendChild(row);
+  });
+ }
+ async function connectPlatform(provider,button){
+  button.disabled=true;msg("connectionMessage","Préparation de l'autorisation…");
+  try{
+   const {data,error}=await supabase.functions.invoke("platform-oauth",{body:{action:"start",provider}});
+   if(error)throw error;
+   if(!data?.authorization_url)throw new Error(data?.missing?.length?"Identifiants développeur manquants : "+data.missing.join(", "):"Autorisation indisponible.");
+   location.assign(data.authorization_url);
+  }catch(e){msg("connectionMessage",e.message||"Connexion impossible. Vérifiez la configuration OAuth dans Supabase.","error");button.disabled=false}
+ }
+ async function disconnectPlatform(provider,button){
+  button.disabled=true;
+  try{
+   const {error}=await supabase.functions.invoke("platform-oauth",{body:{action:"disconnect",provider}});
+   if(error)throw error;
+   await refreshPlatformConnections();msg("connectionMessage","Compte déconnecté.","success");
+  }catch(e){msg("connectionMessage",e.message||"Déconnexion impossible.","error");button.disabled=false}
+ }
  async function enterApp(currentUser){
   user=currentUser;showApp();setStatus("Compte connecté",true);
-  try{await loadProfile();await loadSessions();if(sessions.length)await selectSession(sessions[0].id);else resetEditor()}
-  catch(e){setStatus("Erreur de chargement");msg("profileMessage",e.message||"Impossible de charger le compte.","error")}
+  try{
+   await loadProfile();await loadSessions();
+   if(sessions.length)await selectSession(sessions[0].id);else resetEditor();
+   await refreshPlatformConnections();
+   const query=new URLSearchParams(location.search),oauth=query.get("oauth"),provider=query.get("provider");
+   if(oauth){msg("connectionMessage",oauth==="connected"?"Compte "+(platformNames[provider]||provider)+" connecté.": "Autorisation non terminée : "+oauth,"success" );history.replaceState({},document.title,location.pathname)}
+  }catch(e){setStatus("Erreur de chargement");msg("profileMessage",e.message||"Impossible de charger le compte.","error")}
  }
  $("tabLogin").addEventListener("click",()=>setAuthMode("login"));$("tabSignup").addEventListener("click",()=>setAuthMode("signup"));
  $("authForm").addEventListener("submit",async e=>{
