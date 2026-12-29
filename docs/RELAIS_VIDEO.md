@@ -42,6 +42,10 @@ Références techniques : [MediaMTX — Forward streams](https://mediamtx.org/do
 6. Connecter les boutons de l'interface au véritable état du serveur.
 7. Réaliser un audit de sécurité et un test de charge avant ouverture.
 
+## Prototype local préparé
+
+Le dépôt contient maintenant `docker-compose.yml`, `mediamtx.yml` et le guide `docs/PROTOCOLE_TEST_LOCAL.md`. Ils démarrent MediaMTX en local avec seulement WHIP/WebRTC activé et des ports liés à `127.0.0.1`. Le serveur n'est pas public, n'est pas hébergé en continu et n'envoie aucun flux aux plateformes. L'interface web n'est pas encore reliée à cette entrée WHIP.
+
 ## État actuel
 
-Le relais vidéo n'est pas déployé. L'aperçu caméra actuel reste local au navigateur. Les boutons de diffusion ne doivent pas prétendre qu'un direct est lancé tant que le serveur média ne confirme pas son démarrage.
+Le relais multi-plateformes n'est pas déployé. L'aperçu caméra actuel reste local au navigateur. Les boutons de diffusion ne doivent pas prétendre qu'un direct est lancé tant que le serveur média ne confirme pas son démarrage.
