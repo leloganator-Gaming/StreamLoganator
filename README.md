@@ -11,6 +11,9 @@ Studio web de gestion des configurations de diffusion multi-plateforme.
 - Stockage privé des photos dans Supabase Storage, avec règles par utilisateur.
 - Création, modification, sélection et suppression de configurations de direct.
 - Choix des destinations YouTube Live, Twitch, Kick et Facebook Live.
+- Interface de connexion/déconnexion des comptes de diffusion.
+- Fonction Supabase OAuth déployée avec état anti-CSRF à usage unique et jetons chiffrés côté serveur.
+- Guide de configuration des applications OAuth : [docs/CONNEXIONS_PLATEFORMES.md](docs/CONNEXIONS_PLATEFORMES.md).
 - Politiques Row Level Security sur les données personnelles.
 - Aperçu caméra local dans le navigateur. Aucun flux n'est envoyé ou enregistré par l'aperçu.
 
