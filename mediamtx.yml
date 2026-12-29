@@ -1,0 +1,35 @@
+# Prototype strictement local StreamLoganator.
+# Ne pas publier ces ports sur Internet et ne pas réutiliser cette configuration en production.
+
+logLevel: info
+logDestinations: [stdout]
+
+# Désactive les interfaces non nécessaires au premier test.
+api: false
+metrics: false
+pprof: false
+playback: false
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+# Réception WebRTC / WHIP uniquement.
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: false
+webrtcAllowOrigins:
+  - https://leloganator-gaming.github.io
+  - http://localhost:*
+  - http://127.0.0.1:*
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: ""
+# En environnement Docker local, annoncer localhost plutôt que l'adresse privée du conteneur.
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts:
+  - 127.0.0.1
+
+# Aucun enregistrement automatique.
+pathDefaults:
+  record: false
