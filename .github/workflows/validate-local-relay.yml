@@ -33,8 +33,9 @@ jobs:
       - name: Check that MediaMTX stays running
         run: |
           sleep 5
-          docker compose ps --services --filter status=running | grep -qx mediamtx
+          docker compose ps -a
           docker compose logs --no-color mediamtx
+          docker compose ps --services --filter status=running | grep -qx mediamtx
 
       - name: Stop test container
         if: always()
