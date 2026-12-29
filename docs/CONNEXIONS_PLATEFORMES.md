@@ -75,7 +75,7 @@ Secrets : `META_APP_ID`, `META_APP_SECRET`.
 
 - `APP_BASE_URL` : `https://leloganator-gaming.github.io/StreamLoganator/`.
 - `OAUTH_CALLBACK_URL` : `https://zmxbbiyqkdzvkhnxevjh.supabase.co/functions/v1/platform-oauth/callback` (facultatif : cette valeur est déjà celle par défaut du code).
-- `OAUTH_ENCRYPTION_KEY` : clé aléatoire de 32 octets encodée en base64, utilisée pour chiffrer les jetons avant stockage. À générer localement avec `openssl rand -base64 32`.
+- `OAUTH_ENCRYPTION_KEY` : clé aléatoire de 32 octets encodée en base64, utilisée pour chiffrer les jetons avant stockage. À générer localement avec `openssl rand -base64 32` ou, sous Windows PowerShell : `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 - `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` pour YouTube.
 - `TWITCH_CLIENT_ID` et `TWITCH_CLIENT_SECRET` pour Twitch.
 - `KICK_CLIENT_ID` et `KICK_CLIENT_SECRET` pour Kick.
