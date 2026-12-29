@@ -171,11 +171,9 @@ async function callback(req: Request) {
   if (providerError || !state || !code) return fail("cancelled_or_invalid");
   const admin = getAdmin();
   const stateHash = await sha256(state);
-  const { data: row, error: lookupError } = await admin.schema("private")
-    .from("platform_oauth_states").select("*").eq("state_hash", stateHash).maybeSingle();
+  const { data: row, error: lookupError } = await admin.from("platform_oauth_states").select("*").eq("state_hash", stateHash).maybeSingle();
   if (lookupError || !row || new Date(row.expires_at).getTime() < Date.now()) return fail("state_expired");
-  const { data: consumed, error: consumeError } = await admin.schema("private")
-    .from("platform_oauth_states").delete().eq("state_hash", stateHash).select("state_hash").maybeSingle();
+  const { data: consumed, error: consumeError } = await admin.from("platform_oauth_states").delete().eq("state_hash", stateHash).select("state_hash").maybeSingle();
   if (consumeError || !consumed) return fail("state_invalid");
   const provider = providerName(row.provider);
   if (!provider) return fail("provider_invalid");
