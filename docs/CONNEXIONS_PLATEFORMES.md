@@ -1,6 +1,6 @@
 # Connexion des plateformes — StreamLoganator
 
-État : la fonction Supabase `platform-oauth` est déployée (version 5), le stockage chiffré des jetons est en place et l'interface GitHub Pages contient les commandes de connexion/déconnexion. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
+État : la fonction Supabase `platform-oauth` est déployée (version 6), le stockage chiffré des jetons est en place et l'interface GitHub Pages contient les commandes de connexion/déconnexion. Aucune application OAuth n'est encore enregistrée et aucun compte de plateforme n'est encore connecté.
 
 ## Architecture obligatoire
 
