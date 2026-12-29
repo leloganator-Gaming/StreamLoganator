@@ -20,8 +20,8 @@ const providerConfig: Record<Provider, {
     clientIdEnv: "GOOGLE_CLIENT_ID", clientSecretEnv: "GOOGLE_CLIENT_SECRET",
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
-    scopes: ["openid", "profile"],
-    identity: "https://openidconnect.googleapis.com/v1/userinfo",
+    scopes: ["openid", "profile", "https://www.googleapis.com/auth/youtube.readonly"],
+    identity: "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
   },
   twitch: {
     clientIdEnv: "TWITCH_CLIENT_ID", clientSecretEnv: "TWITCH_CLIENT_SECRET",
@@ -199,11 +199,12 @@ async function callback(req: Request) {
   const identityData = await identityResponse.json().catch(() => ({}));
   if (!identityResponse.ok) return fail("identity_lookup_failed");
   let identity: any = identityData;
+  if (provider === "youtube") identity = identityData.items?.[0];
   if (provider === "twitch") identity = identityData.data?.[0];
   if (provider === "kick") identity = identityData.data?.[0];
-  if (!identity?.id && !identity?.sub) return fail("identity_missing");
-  const providerUserId = String(identity.id ?? identity.sub);
-  const username = identity.display_name ?? identity.name ?? identity.username ?? identity.login ?? null;
+  if (!identity?.id && !identity?.sub && !identity?.user_id) return fail("identity_missing");
+  const providerUserId = String(identity.id ?? identity.sub ?? identity.user_id);
+  const username = identity.snippet?.title ?? identity.display_name ?? identity.name ?? identity.username ?? identity.login ?? null;
   const expiresAt = tokenData.expires_in ? new Date(Date.now() + Number(tokenData.expires_in) * 1000).toISOString() : null;
   const { error: saveError } = await admin.from("platform_connections").upsert({
     user_id: row.user_id, provider, provider_user_id: providerUserId,
