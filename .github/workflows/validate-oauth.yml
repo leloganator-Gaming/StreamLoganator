@@ -1,0 +1,25 @@
+name: Validate platform OAuth
+
+on:
+  push:
+    paths:
+      - "supabase/functions/platform-oauth/**"
+      - ".github/workflows/validate-oauth.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/platform-oauth/**"
+      - ".github/workflows/validate-oauth.yml"
+  workflow_dispatch:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check OAuth Edge Function
+        run: deno check supabase/functions/platform-oauth/index.ts
